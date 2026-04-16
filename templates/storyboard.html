@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Storyboard - The Pitch Visualizer{% endblock %}
+
+{% block content %}
+<section class="storyboard-header">
+    <div class="storyboard-header__content">
+        <a href="/" class="back-link"><- Create New Storyboard</a>
+        <h1 class="storyboard-header__title">Your Visual Storyboard</h1>
+        <div class="storyboard-meta">
+            <span class="meta-badge">
+                <span class="meta-badge__icon">Panels</span>
+                {{ total_panels }} Panels
+            </span>
+            <span class="meta-badge">
+                <span class="meta-badge__icon">Style</span>
+                {{ style_name }}
+            </span>
+            <span class="meta-badge">
+                <span class="meta-badge__icon">Time</span>
+                {{ elapsed_time }}s
+            </span>
+            {% if prompt_engine %}
+            <span class="meta-badge">
+                <span class="meta-badge__icon">AI</span>
+                {{ prompt_engine.label }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="storyboard">
+    <div class="storyboard__timeline">
+        {% for panel in panels %}
+        <div class="panel glass-card" data-panel="{{ panel.number }}" style="animation-delay: {{ (panel.number - 1) * 0.15 }}s">
+            <div class="panel__header">
+                <span class="panel__number">Scene {{ panel.number }}</span>
+                <span class="panel__badge">{{ style_name }}</span>
+            </div>
+
+            <div class="panel__image-wrap">
+                <img
+                    src="{{ panel.image }}"
+                    alt="Storyboard panel {{ panel.number }}: {{ panel.sentence[:80] }}"
+                    class="panel__image"
+                    loading="lazy"
+                >
+                <div class="panel__image-overlay">
+                    <span class="panel__zoom-icon">Zoom</span>
+                </div>
+            </div>
+
+            <div class="panel__caption">
+                <p class="panel__sentence">{{ panel.sentence }}</p>
+            </div>
+
+            <details class="panel__details">
+                <summary class="panel__prompt-toggle">
+                    <span>View AI-Enhanced Prompt</span>
+                </summary>
+                <p class="panel__prompt">{{ panel.prompt }}</p>
+            </details>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="original-text glass-card">
+    <h2 class="section-title">Original Narrative</h2>
+    <blockquote class="narrative-quote">
+        {{ narrative }}
+    </blockquote>
+</section>
+
+<section class="storyboard-actions">
+    <a href="/" class="btn btn--primary btn--large">
+        <span class="btn__icon">Go</span>
+        Generate Another Storyboard
+    </a>
+</section>
+
+<div id="lightbox" class="lightbox" style="display: none;">
+    <div class="lightbox__backdrop"></div>
+    <div class="lightbox__content">
+        <button class="lightbox__close" aria-label="Close">X</button>
+        <img id="lightboxImg" class="lightbox__image" src="" alt="">
+        <p id="lightboxCaption" class="lightbox__caption"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const panels = document.querySelectorAll('.panel');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('panel--visible');
+            }
+        });
+    }, { threshold: 0.1 });
+    panels.forEach(panel => observer.observe(panel));
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    document.querySelectorAll('.panel__image-wrap').forEach(wrap => {
+        wrap.addEventListener('click', () => {
+            const img = wrap.querySelector('.panel__image');
+            const caption = wrap.closest('.panel').querySelector('.panel__sentence').textContent;
+            lightboxImg.src = img.src;
+            lightboxCaption.textContent = caption;
+            lightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    lightbox.querySelector('.lightbox__backdrop').addEventListener('click', closeLightbox);
+    lightbox.querySelector('.lightbox__close').addEventListener('click', closeLightbox);
+
+    function closeLightbox() {
+        lightbox.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+    });
+</script>
+{% endblock %}

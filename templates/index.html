@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}The Pitch Visualizer - Create Your Storyboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero__content">
+        <h1 class="hero__title">
+            Transform <span class="hero__highlight">Words</span> into
+            <span class="hero__highlight">Visual Stories</span>
+        </h1>
+        <p class="hero__subtitle">
+            Paste your narrative text below and watch as AI transforms it into a
+            stunning multi-panel storyboard - powered by intelligent prompt engineering
+            and Stable Diffusion.
+        </p>
+    </div>
+</section>
+
+<section class="input-section">
+    <form id="generateForm" class="input-form glass-card" action="/generate" method="POST">
+        {% if prompt_engine and not prompt_engine.available %}
+        <div class="alert alert--info">
+            <span class="alert__icon">i</span>
+            <span>{{ prompt_engine.message }}</span>
+        </div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert--error">
+            <span class="alert__icon">!</span>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="narrative" class="form-label">
+                <span class="form-label__icon">Text</span>
+                Your Narrative
+            </label>
+            <textarea
+                id="narrative"
+                name="narrative"
+                class="form-textarea"
+                rows="6"
+                placeholder="Paste your customer success story, pitch narrative, or any story here... (3-5 sentences recommended)"
+                required
+                minlength="20"
+            >{{ narrative or '' }}</textarea>
+            <div class="form-hint">
+                <span id="sentenceCount">0 sentences detected</span>
+                <span class="form-hint__divider">|</span>
+                <span id="charCount">0 characters</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="style" class="form-label">
+                <span class="form-label__icon">Style</span>
+                Visual Style
+            </label>
+            <div class="style-selector">
+                {% for key, desc in styles.items() %}
+                <label class="style-option" data-style="{{ key }}">
+                    <input
+                        type="radio"
+                        name="style"
+                        value="{{ key }}"
+                        {{ 'checked' if key == default_style else '' }}
+                    >
+                    <span class="style-option__card">
+                        <span class="style-option__icon">
+                            {% if key == 'cinematic' %}Film
+                            {% elif key == 'photorealistic' %}Photo
+                            {% elif key == 'watercolor' %}Wash
+                            {% elif key == 'cyberpunk' %}Neon
+                            {% elif key == 'comic_book' %}Comic
+                            {% elif key == 'studio_ghibli' %}Anime
+                            {% endif %}
+                        </span>
+                        <span class="style-option__name">{{ key.replace('_', ' ').title() }}</span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <button type="submit" id="generateBtn" class="btn btn--primary btn--large">
+            <span class="btn__text">
+                <span class="btn__icon">Go</span>
+                Generate Storyboard
+            </span>
+            <span class="btn__loading" style="display: none;">
+                <span class="spinner"></span>
+                <span class="btn__loading-text">Generating panels...</span>
+            </span>
+        </button>
+    </form>
+
+    <div class="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step glass-card">
+                <div class="step__number">01</div>
+                <div class="step__icon">01</div>
+                <h3 class="step__title">Paste Narrative</h3>
+                <p class="step__desc">Enter your customer success story or sales pitch narrative</p>
+            </div>
+            <div class="step glass-card">
+                <div class="step__number">02</div>
+                <div class="step__icon">02</div>
+                <h3 class="step__title">AI Analysis</h3>
+                <p class="step__desc">spaCy segments text, then Ollama or the built-in fallback engineers visual prompts</p>
+            </div>
+            <div class="step glass-card">
+                <div class="step__number">03</div>
+                <div class="step__icon">03</div>
+                <h3 class="step__title">Image Generation</h3>
+                <p class="step__desc">Stable Diffusion creates unique artwork for each scene</p>
+            </div>
+            <div class="step glass-card">
+                <div class="step__number">04</div>
+                <div class="step__icon">04</div>
+                <h3 class="step__title">Visual Storyboard</h3>
+                <p class="step__desc">View your complete storyboard with styled panels</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
